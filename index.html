@@ -439,6 +439,7 @@ textarea.inp{min-height:80px;resize:vertical}
         <span class="emoji-opt" onclick="setRegEmoji(this, '🦅')">🦅</span>
         <span class="emoji-opt" onclick="setRegEmoji(this, '🌙')">🌙</span>
         <span class="emoji-opt" onclick="setRegEmoji(this, '⭐')">⭐</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '🦊')">🦊</span>
       </div>
     </div>
     <button class="btn btn-gold" id="r-btn" onclick="doReg()">⚓ Registar na Tripulação</button>
@@ -1192,7 +1193,7 @@ async function saveNews(){
    CREW
 ============================================================ */
 function crewAvatar(name){
-  const avatars = ['⚓','🗡️','🛡️','🏹','⚔️','🔱','🌊','🐺','🦅','🌙','⭐'];
+  const avatars = ['⚓','🗡️','🛡️','🏹','⚔️','🔱','🌊','🐺','🦅','🌙','⭐','🦊'];
   let hash = 0;
   for(let c of name) hash = (hash * 31 + c.charCodeAt(0)) & 0xFFFFFF;
   const u = (db.users||[]).find(x=>x.username===name); if(u && u.emoji) return u.emoji; return avatars[Math.abs(hash) % avatars.length];
