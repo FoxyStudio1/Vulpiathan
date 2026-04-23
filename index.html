@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registos da Vulpiathan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a12;
+  --bg2: #0b1220;
+  --card: #0f1a30;
+  --card2: #152040;
+  --gold: #c9a227;
+  --gold2: #8a6d19;
+  --teal: #1a7a6e;
+  --teal2: #2a9d8f;
+  --text: #e8dfc8;
+  --muted: #7a7060;
+  --border: rgba(201,162,39,0.18);
+  --border2: rgba(201,162,39,0.45);
+  --red: #b83228;
+  --green: #217a4a;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Crimson Text',Georgia,serif;
+  font-size:18px;
+  min-height:100vh;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse at 15% 40%,rgba(26,122,110,.07) 0%,transparent 50%),
+    radial-gradient(ellipse at 85% 15%,rgba(201,162,39,.04) 0%,transparent 40%);
+}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+#loading{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;
+  z-index:999;transition:opacity .4s;
+}
+#loading.fade{opacity:0;pointer-events:none}
+.ld-title{font-family:'Cinzel',serif;font-size:2.2rem;font-weight:900;color:var(--gold);letter-spacing:.12em;animation:glow 2s ease-in-out infinite}
+.ld-sub{font-style:italic;color:var(--muted);font-size:.95rem;margin-top:-.5rem}
+.ld-dots{display:flex;gap:7px}
+.ld-dots span{width:9px;height:9px;border-radius:50%;background:var(--teal2);animation:dot 1.3s ease-in-out infinite}
+.ld-dots span:nth-child(2){animation-delay:.2s}
+.ld-dots span:nth-child(3){animation-delay:.4s}
+@keyframes glow{0%,100%{text-shadow:0 0 10px rgba(201,162,39,.3)}50%{text-shadow:0 0 30px rgba(201,162,39,.7)}}
+@keyframes dot{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-14px);opacity:1}}
+
+#auth-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(6,10,18,.97);z-index:100;
+  align-items:center;justify-content:center;padding:1rem;
+}
+#auth-overlay.on{display:flex}
+.auth-box{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:3px;padding:2.5rem;width:100%;max-width:420px;
+  box-shadow:0 24px 70px rgba(0,0,0,.8),0 0 50px rgba(201,162,39,.04);
+  position:relative;animation:fadeUp .35s ease;
+}
+.auth-box::after{
+  content:'';position:absolute;top:-1px;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.auth-logo{text-align:center;margin-bottom:1.5rem}
+.auth-logo .fox{font-size:2.5rem;display:block;margin-bottom:.5rem}
+.auth-logo h1{font-family:'Cinzel',serif;font-size:1.5rem;font-weight:900;color:var(--gold);letter-spacing:.06em}
+.auth-logo p{font-style:italic;color:var(--muted);font-size:.9rem;margin-top:.3rem}
+.field{margin-bottom:1.2rem}
+.field label{display:block;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.field input{
+  width:100%;background:var(--bg2);border:1px solid var(--border);
+  color:var(--text);padding:.7rem 1rem;font-size:1rem;
+  font-family:'Crimson Text',serif;border-radius:2px;outline:none;
+  transition:border-color .2s;
+}
+.field input:focus{border-color:var(--gold)}
+.msg{padding:.55rem .9rem;border-radius:2px;margin-bottom:1rem;font-size:.9rem;display:none}
+.msg.err{background:rgba(184,50,40,.18);border:1px solid var(--red);color:#e05a50;display:block}
+.msg.ok{background:rgba(33,122,74,.18);border:1px solid var(--green);color:#3ec97a;display:block}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.72rem 1.4rem;font-family:'Cinzel',serif;font-size:.82rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;border:none;border-radius:2px;
+  cursor:pointer;transition:all .2s;text-decoration:none;
+}
+.btn-gold{background:var(--gold);color:var(--bg);width:100%}
+.btn-gold:hover{background:#dbb52d;box-shadow:0 0 20px rgba(201,162,39,.35)}
+.btn-teal{background:transparent;color:var(--teal2);border:1px solid var(--teal2)}
+.btn-teal:hover{background:rgba(42,157,143,.1)}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#c43c30}
+.btn-sm{padding:.38rem .75rem;font-size:.72rem}
+.auth-switch{text-align:center;margin-top:1.4rem;color:var(--muted);font-size:.95rem}
+.auth-switch a{color:var(--teal2);cursor:pointer;text-decoration:underline}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.site-header{
+  background:linear-gradient(180deg,rgba(6,10,18,1) 0%,rgba(6,10,18,.85) 100%);
+  border-bottom:1px solid var(--border);
+  padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+}
+.logo{display:flex;align-items:center;gap:.9rem;cursor:pointer}
+.logo .fox{font-size:1.9rem;filter:sepia(1) saturate(4) hue-rotate(8deg)}
+.logo-txt .main{display:block;font-family:'Cinzel',serif;font-size:1.35rem;font-weight:900;color:var(--gold);letter-spacing:.06em;line-height:1.1}
+.logo-txt .sub{display:block;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:.15rem}
+.hdr-right{display:flex;align-items:center;gap:.75rem}
+.user-pill{
+  display:flex;align-items:center;gap:.5rem;
+  background:var(--card);border:1px solid var(--border);
+  padding:.35rem .8rem;border-radius:2px;
+}
+.user-pill .uname{font-family:'Cinzel',serif;font-size:.85rem;color:var(--gold);font-weight:700}
+.user-pill .urole{font-size:.72rem;color:var(--teal2);font-style:italic;display:block}
+.btn-out{
+  background:transparent;border:1px solid rgba(184,50,40,.4);color:rgba(184,50,40,.7);
+  padding:.35rem .8rem;font-size:.7rem;font-family:'Cinzel',serif;
+  letter-spacing:.1em;cursor:pointer;border-radius:2px;transition:all .2s;text-transform:uppercase;
+}
+.btn-out:hover{border-color:var(--red);color:var(--red);background:rgba(184,50,40,.1)}
+
+.nav{
+  display:flex;background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 2rem;overflow-x:auto;scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav-tab{
+  padding:.95rem 1.4rem;font-family:'Cinzel',serif;font-size:.8rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;
+  white-space:nowrap;display:flex;align-items:center;gap:.45rem;user-select:none;
+}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-badge{
+  background:var(--gold2);color:var(--bg);border-radius:10px;
+  padding:.05rem .42rem;font-size:.65rem;font-weight:700;min-width:18px;text-align:center;
+  font-family:'Cinzel',serif;
+}
+.nav-tab.on .nav-badge{background:var(--gold)}
+
+.content{padding:2.5rem 2rem;max-width:1400px;margin:0 auto}
+.pane{display:none}
+.pane.on{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.sec-hdr{
+  margin-bottom:2rem;display:flex;align-items:flex-end;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;border-bottom:1px solid var(--border);padding-bottom:1rem;
+}
+.sec-title{font-family:'Cinzel',serif;font-size:1.7rem;font-weight:700;color:var(--gold);letter-spacing:.04em}
+.sec-title em{color:var(--teal2);font-style:normal}
+.sec-sub{color:var(--muted);font-style:italic;font-size:.95rem;margin-top:.2rem}
+
+.welcome-banner{
+  background:linear-gradient(135deg,var(--card) 0%,rgba(26,122,110,.12) 100%);
+  border:1px solid var(--border);border-radius:3px;
+  padding:2.5rem;margin-bottom:2rem;text-align:center;
+  position:relative;overflow:hidden;
+}
+.welcome-banner::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--teal2),transparent);
+}
+.welcome-banner .wb-fox{font-size:3.5rem;display:block;margin-bottom:1rem;animation:sway 3s ease-in-out infinite}
+.welcome-banner h2{font-family:'Cinzel',serif;font-size:1.8rem;color:var(--gold);margin-bottom:.5rem}
+.welcome-banner p{color:var(--muted);font-style:italic;font-size:1.05rem;max-width:520px;margin:0 auto}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.stats-row{display:flex;justify-content:center;gap:2.5rem;margin-top:1.8rem;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-num{font-family:'Cinzel',serif;font-size:2rem;font-weight:900;color:var(--gold);display:block}
+.stat-lbl{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:.2rem}
+
+.img-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem;
+}
+.img-card{
+  background:var(--card);border:1px solid var(--border);border-radius:2px;
+  overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.img-card:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.img-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;cursor:zoom-in}
+.img-info{padding:.65rem 1rem}
+.img-ttl{font-family:'Cinzel',serif;font-size:.88rem;font-weight:600;color:var(--text)}
+.img-dt{font-size:.78rem;color:var(--muted);font-style:italic;margin-top:.15rem}
+
+.vid-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;
+}
+.vid-card{background:var(--card);border:1px solid var(--border);border-radius:2px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.vid-card:hover{border-color:var(--border2);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.vid-wrap{position:relative;aspect-ratio:16/9;background:#000}
+.vid-wrap iframe,.vid-wrap video{width:100%;height:100%;border:none}
+.vid-info{padding:.65rem 1rem}
+.vid-ttl{font-family:'Cinzel',serif;font-size:.88rem;font-weight:600;color:var(--text)}
+.vid-dt{font-size:.78rem;color:var(--muted);font-style:italic;margin-top:.15rem}
+
+.news-wrap{
+  background:var(--card);border:1px solid var(--border);border-radius:2px;
+  padding:2.5rem;max-width:820px;margin:0 auto;
+  line-height:1.9;font-size:1.08rem;white-space:pre-wrap;
+  position:relative;
+}
+.news-wrap::before{
+  content:'"';position:absolute;top:.5rem;left:1.5rem;
+  font-family:'Cinzel',serif;font-size:5rem;color:rgba(201,162,39,.08);line-height:1;
+}
+.news-date{
+  display:block;font-size:.78rem;color:var(--muted);font-style:italic;
+  text-align:right;margin-top:1.5rem;padding-top:1rem;
+  border-top:1px solid var(--border);letter-spacing:.05em;
+}
+
+.crew-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;
+}
+.crew-card{
+  background:var(--card);border:1px solid var(--border);border-radius:2px;
+  padding:1.5rem 1rem;text-align:center;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.crew-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.crew-avatar{font-size:2.5rem;margin-bottom:.8rem;display:block}
+.crew-name{font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;color:var(--text)}
+.crew-role{font-size:.78rem;color:var(--teal2);font-style:italic;margin-top:.25rem}
+.crew-card.is-cap{border-color:rgba(201,162,39,.4);background:linear-gradient(135deg,var(--card),rgba(201,162,39,.05))}
+.crew-card.is-adm .crew-role{color:var(--gold)}
+
+.empty{text-align:center;padding:4rem 2rem;color:var(--muted);grid-column:1/-1}
+.empty .ei{font-size:2.8rem;margin-bottom:1rem;opacity:.35}
+.empty p{font-style:italic}
+
+.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+@media(max-width:768px){.adm-grid{grid-template-columns:1fr}}
+.adm-card{background:var(--card);border:1px solid var(--border);border-radius:2px;padding:1.4rem}
+.adm-full{grid-column:1/-1}
+.adm-card h3{
+  font-family:'Cinzel',serif;font-size:.85rem;font-weight:700;
+  color:var(--gold);letter-spacing:.09em;text-transform:uppercase;
+  margin-bottom:1.1rem;padding-bottom:.7rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:.4rem;
+}
+.inp{
+  width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);
+  padding:.62rem .85rem;font-size:.95rem;font-family:'Crimson Text',serif;
+  border-radius:2px;outline:none;transition:border-color .2s;margin-bottom:.7rem;
+}
+.inp:focus{border-color:var(--gold)}
+textarea.inp{min-height:80px;resize:vertical}
+.inp-row{display:flex;gap:.5rem;margin-bottom:.7rem}
+.inp-row .inp{margin-bottom:0;flex:1}
+.or-div{
+  text-align:center;color:var(--muted);font-size:.75rem;letter-spacing:.1em;
+  text-transform:uppercase;margin:.6rem 0;position:relative;
+}
+.or-div::before,.or-div::after{
+  content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);
+}
+.or-div::before{left:0}
+.or-div::after{right:0}
+.upload-zone{
+  border:2px dashed var(--border);border-radius:2px;padding:1.3rem;
+  text-align:center;cursor:pointer;transition:all .2s;margin-bottom:.7rem;
+}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--gold);background:rgba(201,162,39,.04)}
+.upload-zone input[type=file]{display:none}
+.upload-zone .ui{font-size:1.4rem;margin-bottom:.3rem}
+.upload-zone p{font-size:.82rem;color:var(--muted)}
+.upload-zone.got{border-color:var(--green)}
+.upload-zone.got p{color:#3ec97a}
+.news-ed{
+  width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);
+  padding:1rem;font-size:1rem;font-family:'Crimson Text',serif;border-radius:2px;
+  min-height:180px;resize:vertical;outline:none;transition:border-color .2s;
+  margin-bottom:.75rem;line-height:1.7;
+}
+.news-ed:focus{border-color:var(--gold)}
+.adm-list{list-style:none;margin-bottom:.9rem}
+.adm-list li{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.5rem .75rem;background:var(--bg2);border:1px solid var(--border);
+  border-radius:2px;margin-bottom:.45rem;
+}
+.adm-list li .an{font-family:'Cinzel',serif;font-size:.88rem;color:var(--gold)}
+.cap-badge{font-size:.68rem;color:var(--teal2);letter-spacing:.1em;text-transform:uppercase}
+.adm-notice{
+  background:rgba(201,162,39,.06);border:1px solid var(--border);
+  border-radius:2px;padding:.75rem 1rem;font-size:.85rem;color:var(--muted);
+  font-style:italic;margin-bottom:.9rem;
+}
+.storage-badge{
+  font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.18rem .5rem;border-radius:2px;font-family:'Cinzel',serif;
+  margin-left:.5rem;
+}
+.storage-badge.local{background:rgba(184,50,40,.2);color:#e05a50;border:1px solid rgba(184,50,40,.3)}
+.storage-badge.cloud{background:rgba(33,122,74,.2);color:#3ec97a;border:1px solid rgba(33,122,74,.3)}
+
+.card-acts{
+  display:flex;gap:.5rem;padding:.5rem 1rem;
+  background:rgba(0,0,0,.25);border-top:1px solid var(--border);
+}
+
+#lb{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);
+  z-index:200;align-items:center;justify-content:center;padding:2rem;
+  flex-direction:column;gap:1rem;
+}
+#lb.on{display:flex}
+#lb img{max-width:90vw;max-height:80vh;object-fit:contain;border:1px solid var(--border)}
+.lb-nav{display:flex;align-items:center;gap:2rem}
+.lb-arrow{
+  background:none;border:1px solid var(--border);color:var(--muted);
+  font-size:1.3rem;padding:.4rem .9rem;cursor:pointer;border-radius:2px;
+  transition:all .2s;font-family:'Cinzel',serif;
+}
+.lb-arrow:hover{border-color:var(--gold);color:var(--gold)}
+.lb-counter{font-family:'Cinzel',serif;font-size:.85rem;color:var(--muted);letter-spacing:.08em}
+#lb-x{
+  position:absolute;top:1rem;right:1.5rem;font-size:1.8rem;cursor:pointer;
+  color:var(--muted);background:none;border:none;transition:color .2s;
+}
+#lb-x:hover{color:var(--gold)}
+#lb-cap{font-style:italic;color:var(--muted);font-size:.9rem;margin-top:-.3rem}
+
+#toast{position:fixed;bottom:1.8rem;right:1.8rem;z-index:300;display:flex;flex-direction:column;gap:.4rem}
+.ti{
+  background:var(--card);border:1px solid var(--border);padding:.65rem 1.1rem;
+  border-radius:2px;font-size:.88rem;animation:slin .3s ease,sout .3s ease 2.7s forwards;max-width:280px;
+}
+.ti.ok{border-left:3px solid #3ec97a}
+.ti.err{border-left:3px solid var(--red)}
+@keyframes slin{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes sout{to{opacity:0;transform:translateX(20px)}}
+
+@media(max-width:700px){
+  .site-header{padding:.9rem 1rem}
+  .logo-txt .main{font-size:1rem}
+  .content{padding:1.5rem 1rem}
+  .nav{padding:0 .5rem}
+  .nav-tab{padding:.75rem .9rem;font-size:.72rem}
+  .logo-txt .sub{display:none}
+  .stats-row{gap:1.5rem}
+}
+
+#app{display:none}
+#app.on{display:block}
+
+.logo-img { height: 40px; width: auto; object-fit: contain; }
+.auth-logo .logo-img { height: 80px; margin-bottom: 1rem; }
+.ld-logo { height: 100px; margin-bottom: 1rem; animation: glow 2s ease-in-out infinite; }
+.wb-logo { height: 120px; margin-bottom: 1rem; animation: sway 3s ease-in-out infinite; }
+
+
+.logo-img { height: 40px; width: auto; object-fit: contain; }
+.auth-logo .logo-img { height: 80px; margin-bottom: 1rem; }
+.ld-logo { height: 100px; margin-bottom: 1rem; animation: glow 2s ease-in-out infinite; }
+.wb-logo { height: 120px; margin-bottom: 1rem; animation: sway 3s ease-in-out infinite; }
+.emoji-picker { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; background: var(--bg2); padding: 0.8rem; border: 1px solid var(--border); border-radius: 4px; }
+.emoji-opt { font-size: 1.5rem; cursor: pointer; padding: 0.4rem; border-radius: 4px; transition: background 0.2s; border: 2px solid transparent; }
+.emoji-opt:hover { background: var(--card); }
+.emoji-opt.selected { border-color: var(--gold); background: var(--card); }
+.settings-box { background: var(--card); border: 1px solid var(--border); padding: 2rem; border-radius: 4px; max-width: 600px; margin: 0 auto; }
+
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <img src="logo.png" class="ld-logo" alt="Logo"><div class="ld-title">VULPIATHAN</div>
+  <div class="ld-sub">"Quando as marés sobem, nós subimos também."</div>
+  <div class="ld-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth-overlay">
+  <div class="auth-box" id="f-login">
+    <div class="auth-logo">
+      <img src="logo.png" class="logo-img" alt="Logo">
+      <h1>VULPIATHAN</h1>
+      <p>"Quando as marés sobem, nós subimos também."</p>
+    </div>
+    <div class="msg" id="lmsg"></div>
+    <div class="field">
+      <label>Nome do Tripulante</label>
+      <input type="text" id="l-user" placeholder="O teu nome..." autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="l-pass" placeholder="A tua senha..." autocomplete="current-password">
+    </div>
+    <button class="btn btn-gold" id="l-btn" onclick="doLogin()">⚓ Entrar a Bordo</button>
+    <div class="auth-switch">Novo tripulante? <a onclick="showReg()">Regista-te aqui</a></div>
+  </div>
+  <div class="auth-box" id="f-reg" style="display:none">
+    <div class="auth-logo">
+      <span class="fox">⚔️</span>
+      <h1>JUNTAR À TRIPULAÇÃO</h1>
+      <p>Regista o teu nome nos anais da Vulpiathan</p>
+    </div>
+    <div class="msg" id="rmsg"></div>
+    <div class="field">
+      <label>Nome do Tripulante</label>
+      <input type="text" id="r-user" placeholder="O teu nome..." autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="r-pass" placeholder="Escolhe uma senha..." autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label>Confirmar Senha</label>
+      <input type="password" id="r-pass2" placeholder="Confirma a senha..." autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label>Escolhe o teu Emoji</label>
+      <input type="hidden" id="r-emoji" value="⚓">
+      <div class="emoji-picker" id="r-emoji-picker">
+        <span class="emoji-opt selected" onclick="setRegEmoji(this, '⚓')">⚓</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '🗡️')">🗡️</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '🛡️')">🛡️</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '🏹')">🏹</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '⚔️')">⚔️</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '🔱')">🔱</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '🌊')">🌊</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '🐺')">🐺</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '🦅')">🦅</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '🌙')">🌙</span>
+        <span class="emoji-opt" onclick="setRegEmoji(this, '⭐')">⭐</span>
+      </div>
+    </div>
+    <button class="btn btn-gold" id="r-btn" onclick="doReg()">⚓ Registar na Tripulação</button>
+    <div class="auth-switch">Já és tripulante? <a onclick="showLogin()">Entra aqui</a></div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lb">
+  <button id="lb-x" onclick="closeLB()">✕</button>
+  <img id="lb-img" src="" alt="">
+  <div id="lb-cap"></div>
+  <div class="lb-nav">
+    <button class="lb-arrow" onclick="lbPrev()">← Anterior</button>
+    <span class="lb-counter" id="lb-counter"></span>
+    <button class="lb-arrow" onclick="lbNext()">Seguinte →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- APP -->
+<div id="app">
+  <header class="site-header">
+    <div class="logo" onclick="tab('home')">
+      <img src="logo.png" class="logo-img" alt="Logo">
+      <div class="logo-txt">
+        <span class="main">VULPIATHAN</span>
+        <span class="sub">Registos da Tripulação ⚓</span>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="user-pill">
+        <span>⚓</span>
+        <div>
+          <span class="uname" id="d-user">—</span>
+          <span class="urole" id="d-role"></span>
+        </div>
+      </div>
+      <button class="btn-out" onclick="doLogout()">Sair</button>
+    </div>
+  </header>
+
+  <nav class="nav" id="nav">
+    <div class="nav-tab on" data-t="home" onclick="tab('home')">🏠 Início</div>
+    <div class="nav-tab" data-t="images" onclick="tab('images')">🖼️ Imagens <span class="nav-badge" id="badge-img">0</span></div>
+    <div class="nav-tab" data-t="videos" onclick="tab('videos')">🎬 Vídeos <span class="nav-badge" id="badge-vid">0</span></div>
+    <div class="nav-tab" data-t="news" onclick="tab('news')">📜 Novidades</div>
+    <!-- Tripulação: apenas visível para admins -->
+    <div class="nav-tab" data-t="crew" id="crew-tab" style="display:none" onclick="tab('crew')">⚓ Tripulação <span class="nav-badge" id="badge-crew">0</span></div>
+    <div class="nav-tab" data-t="admin" id="adm-tab" style="display:none" onclick="tab('admin')">⚔️ Painel ADM</div>
+  </nav>
+
+  <main class="content">
+
+    <!-- HOME -->
+    <div class="pane on" id="p-home">
+      <div class="welcome-banner">
+        <img src="logo.png" class="wb-logo" alt="Logo">
+        <h2>Bem-vindo aos Registos</h2>
+        <p id="wb-greeting">Bem-vindo, tripulante. Aqui ficam guardadas as memórias da nossa tripulação.</p>
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-num" id="st-img">0</span>
+            <div class="stat-lbl">Imagens</div>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" id="st-vid">0</span>
+            <div class="stat-lbl">Vídeos</div>
+          </div>
+        </div>
+      </div>
+      <div style="max-width:820px;margin:0 auto">
+        <div class="sec-hdr">
+          <div>
+            <div class="sec-title">Últimas <em>Novidades</em></div>
+            <div class="sec-sub">O que se passa na tripulação</div>
+          </div>
+          <button class="btn btn-teal btn-sm" onclick="tab('news')">Ver tudo →</button>
+        </div>
+        <div class="news-wrap" id="home-news-out" style="max-width:100%"></div>
+      </div>
+    </div>
+
+    <!-- IMAGES -->
+    <div class="pane" id="p-images">
+      <div class="sec-hdr">
+        <div>
+          <div class="sec-title">Imagens <em>das Aventuras</em></div>
+          <div class="sec-sub">Os momentos guardados pela tripulação</div>
+        </div>
+      </div>
+      <div class="img-grid" id="img-grid">
+        <div class="empty"><div class="ei">🌊</div><p>Nenhuma imagem ainda... aguarda pelas aventuras da tripulação!</p></div>
+      </div>
+    </div>
+
+    <!-- VIDEOS -->
+    <div class="pane" id="p-videos">
+      <div class="sec-hdr">
+        <div>
+          <div class="sec-title">Vídeos <em>& Clipes</em></div>
+          <div class="sec-sub">As façanhas em movimento</div>
+        </div>
+      </div>
+      <div class="vid-grid" id="vid-grid">
+        <div class="empty"><div class="ei">🎬</div><p>Nenhum vídeo ainda... em breve as aventuras ganham vida!</p></div>
+      </div>
+    </div>
+
+    <!-- NEWS -->
+    <div class="pane" id="p-news">
+      <div class="sec-hdr">
+        <div>
+          <div class="sec-title">Novidades</div>
+          <div class="sec-sub">Os últimos acontecimentos da tripulação</div>
+        </div>
+      </div>
+      <div class="news-wrap" id="news-out">
+        <span id="news-date" class="news-date" style="display:none"></span>
+      </div>
+    </div>
+
+    <!-- CREW (admin only) -->
+    <div class="pane" id="p-crew">
+      <div class="sec-hdr">
+        <div>
+          <div class="sec-title">A Nossa <em>Tripulação</em></div>
+          <div class="sec-sub">Os bravos aventureiros da Vulpiathan</div>
+        </div>
+      </div>
+      <div class="crew-grid" id="crew-grid">
+        <div class="empty"><div class="ei">⚓</div><p>Nenhum tripulante registado ainda.</p></div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="pane" id="p-admin">
+      <div class="sec-hdr">
+        <div>
+          <div class="sec-title">Painel <em>dos Tripulantes</em></div>
+          <div class="sec-sub">Área restrita — Capitão e Oficiais</div>
+        </div>
+        <span id="storage-indicator"></span>
+      </div>
+      <div class="adm-grid">
+
+        <!-- ADD IMAGE -->
+        <div class="adm-card">
+          <h3>🖼️ Adicionar Imagem</h3>
+          <input type="text" class="inp" id="a-ititle" placeholder="Título da imagem...">
+          <input type="text" class="inp" id="a-iurl" placeholder="URL da imagem (https://...)">
+          <div class="or-div">ou faz upload</div>
+          <div class="upload-zone" id="iz" onclick="document.getElementById('i-file').click()"
+               ondragover="dzOver(event,'iz')" ondragleave="dzLeave('iz')" ondrop="dzDrop(event,'img')">
+            <input type="file" id="i-file" accept="image/*" onchange="pickFile(this,'img')">
+            <div class="ui">📁</div>
+            <p id="ip">Clica ou arrasta uma imagem aqui</p>
+          </div>
+          <button class="btn btn-gold" onclick="addImg()">Adicionar Imagem</button>
+        </div>
+
+        <!-- ADD VIDEO -->
+        <div class="adm-card">
+          <h3>🎬 Adicionar Vídeo / Clipe</h3>
+          <input type="text" class="inp" id="a-vtitle" placeholder="Título do vídeo...">
+          <input type="text" class="inp" id="a-vurl" placeholder="URL do vídeo (YouTube, link directo...)">
+          <div class="or-div">ou faz upload</div>
+          <div class="upload-zone" id="vz" onclick="document.getElementById('v-file').click()"
+               ondragover="dzOver(event,'vz')" ondragleave="dzLeave('vz')" ondrop="dzDrop(event,'vid')">
+            <input type="file" id="v-file" accept="video/*" onchange="pickFile(this,'vid')">
+            <div class="ui">📁</div>
+            <p id="vp">Clica ou arrasta um vídeo aqui</p>
+          </div>
+          <p style="font-size:.78rem;color:var(--muted);font-style:italic;margin-bottom:.5rem">⚠️ Para vídeos grandes, usa URL do YouTube.</p>
+          <button class="btn btn-gold" onclick="addVid()">Adicionar Vídeo</button>
+        </div>
+
+        <!-- EDIT NEWS -->
+        <div class="adm-card adm-full">
+          <h3>📜 Editar Novidades</h3>
+          <div class="adm-notice">📌 As novidades aparecem na página de Início e no separador Novidades.</div>
+          <textarea class="news-ed" id="news-ed" placeholder="Escreve as novidades da tripulação aqui..."></textarea>
+          <button class="btn btn-gold" style="max-width:220px" onclick="saveNews()">Guardar Novidades</button>
+        </div>
+
+        <!-- MANAGE ADMINS -->
+        <div class="adm-card adm-full">
+          <h3>⚔️ Gerir Oficiais (ADMs)</h3>
+          <ul class="adm-list" id="adm-list"></ul>
+          <div class="inp-row">
+            <input type="text" class="inp" id="na-name" placeholder="Nome do tripulante a promover a Oficial...">
+            <button class="btn btn-teal" onclick="addAdm()">Promover</button>
+          </div>
+          <small style="color:var(--muted);font-style:italic">⚠️ O tripulante deve estar registado antes de ser promovido a Oficial.</small>
+        </div>
+
+        <!-- SYNC -->
+        <div class="adm-card adm-full" id="sync-card" style="display:none">
+          <h3>☁️ Sincronização JSONBin</h3>
+          <div class="adm-notice" id="sync-msg">Os dados estão a ser guardados localmente (JSONBin indisponível). Podes tentar reconectar manualmente.</div>
+          <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+            <button class="btn btn-teal btn-sm" onclick="tryReconnect()">🔄 Tentar Reconectar</button>
+            <button class="btn btn-sm" style="border:1px solid var(--border);color:var(--muted)" onclick="exportData()">📥 Exportar Dados (JSON)</button>
+            <button class="btn btn-sm" style="border:1px solid var(--border);color:var(--muted)" onclick="document.getElementById('imp-file').click()">📤 Importar Dados (JSON)</button>
+            <input type="file" id="imp-file" accept=".json" style="display:none" onchange="importData(this)">
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+
+function isLocalFile() {
+    return window.location.protocol === 'file:';
+}
+
+// Silenciar erros de CORS no console para não assustar o utilizador
+const originalFetch = window.fetch;
+window.fetch = async (...args) => {
+    try {
+        return await originalFetch(...args);
+    } catch (e) {
+        if (isLocalFile() && e.message.includes('fetch')) {
+            console.warn('Bloqueio de CORS detectado (file://). Operando em modo Local Offline.');
+        }
+        throw e;
+    }
+};
+
+/* ============================================================
+   CONFIG
+============================================================ */
+const JKEY  = '$2a$10$TVhqsDxOEbcPJ2fhB6M6A.jothICsfbtmGct/q0NPQlh4JfRvBxNK';
+const JBASE = 'https://api.jsonbin.io/v3';
+const BID_K = 'vul_bid';
+const SES_K = 'vul_ses';
+const DB_K  = 'vul_db_local';
+const INIT_PASS = 'Vulpiathan2024';
+
+let BID = localStorage.getItem(BID_K) || '';
+let db  = null;
+let me  = null;
+let authMode = 'login';
+let iData = null, vData = null;
+let useLocal = false; // fallback flag
+
+let lbImgs = [], lbIdx = 0;
+
+/* ============================================================
+   CRYPTO
+============================================================ */
+async function sha256(s){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+/* ============================================================
+   JSONBIN
+============================================================ */
+const hdrs = (extra={}) => ({
+  'Content-Type':'application/json',
+  'X-Master-Key': JKEY,
+  ...extra
+});
+
+
+async function fetchWithTimeout(resource, options = {}) {
+  const { timeout = 5000 } = options;
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeout);
+  const response = await fetch(resource, {
+    ...options,
+    signal: controller.signal
+  });
+  clearTimeout(id);
+  return response;
+}
+
+async function jGet(id){
+  const r = await fetchWithTimeout(`${JBASE}/b/${id}/latest`,{headers:{'X-Master-Key':JKEY}});
+  if(!r.ok) throw new Error('get fail '+r.status);
+  return (await r.json()).record;
+}
+
+async function jPut(id,data){
+  const r = await fetchWithTimeout(`${JBASE}/b/${id}`,{
+    method:'PUT',headers:hdrs(),body:JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error('put fail '+r.status);
+  return (await r.json()).record;
+}
+
+async function jCreate(data){
+  const r = await fetchWithTimeout(`${JBASE}/b`,{
+    method:'POST',
+    headers:hdrs({'X-Bin-Name':'vulpiathan-db','X-Bin-Private':'true'}),
+    body:JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error('create fail '+(await r.text()));
+  return (await r.json()).metadata.id;
+}
+
+/* ============================================================
+   LOCAL STORAGE FALLBACK
+============================================================ */
+function localSave(data){
+  try{ localStorage.setItem(DB_K, JSON.stringify(data)); }catch(e){ console.warn('localStorage full'); }
+}
+
+function localLoad(){
+  try{
+    const s = localStorage.getItem(DB_K);
+    return s ? JSON.parse(s) : null;
+  }catch(e){ return null; }
+}
+
+function defaultDB(){
+  return {
+    users:[],
+    images:[],videos:[],
+    news:'Bem-vindos aos Registos da Vulpiathan!\n\n"Quando as marés sobem, nós subimos também."\n\n⚓ — Capitão Foxy',
+    newsDate:'',
+    admins:['Foxy']
+  };
+}
+
+/* ============================================================
+   DB INIT — com fallback local
+============================================================ */
+
+async function initDB(){
+  // Carregamento Relâmpago: Prioridade Total ao LocalStorage
+  const local = localLoad();
+  if(local){
+    db = local;
+    console.log('DB Local carregada instantaneamente.');
+  } else {
+    const hp = await sha256(INIT_PASS);
+    db = defaultDB();
+    db.users = [{username:'Foxy', password:hp}];
+    localSave(db);
+  }
+
+  // Sincronização em Background (não bloqueia o utilizador)
+  if(BID){
+    jGet(BID).then(cloudData => {
+      db = cloudData;
+      localSave(db);
+      useLocal = false;
+      if(me) renderAll(); // Atualiza a UI se já estiver logado
+      console.log('Sincronização com Cloud concluída em background.');
+    }).catch(e => {
+      console.warn('Falha na sincronização inicial (Cloud), mantendo local:', e);
+      useLocal = true;
+    });
+  } else {
+    // Tenta criar na nuvem apenas se não houver BID, mas sem bloquear
+    (async () => {
+        try {
+            const hp = await sha256(INIT_PASS);
+            const init = defaultDB();
+            init.users = [{username:'Foxy', password:hp}];
+            BID = await jCreate(init);
+            localStorage.setItem(BID_K, BID);
+            useLocal = false;
+        } catch(e) {
+            console.warn('Criação em Cloud falhou, operando em modo local.');
+            useLocal = true;
+        }
+    })();
+  }
+}
+
+async function sync(){
+  if(useLocal){
+    const local = localLoad();
+    if(local) db = local;
+    return;
+  }
+  if(BID){
+    try{
+      db = await jGet(BID);
+      localSave(db); // mantém cópia local actualizada
+    }catch(e){
+      console.warn('sync failed, using local cache');
+      const local = localLoad();
+      if(local) db = local;
+    }
+  }
+}
+
+async function save(){
+  localSave(db); // guarda sempre localmente primeiro
+  if(!useLocal && BID){
+    try{
+      await jPut(BID, db);
+    }catch(e){
+      console.warn('cloud save failed, data saved locally');
+      if(isAdm(me)) toast('⚠️ Guardado localmente (cloud indisponível)','err');
+    }
+  }
+}
+
+/* ============================================================
+   RECONNECT
+============================================================ */
+async function tryReconnect(){
+  toast('A tentar reconectar...','ok');
+  try{
+    if(!BID){
+      BID = await jCreate(db);
+      localStorage.setItem(BID_K, BID);
+    }else{
+      await jPut(BID, db);
+    }
+    useLocal = false;
+    updateStorageUI();
+    toast('☁️ Reconectado ao JSONBin!','ok');
+  }catch(e){
+    toast('Falha na reconexão. JSONBin indisponível.','err');
+  }
+}
+
+function updateStorageUI(){
+  const ind = g('storage-indicator');
+  const card = g('sync-card');
+  if(!ind) return;
+  if(useLocal){
+    ind.innerHTML = '<span class="storage-badge local" title="CORS bloqueado em ficheiros locais">⚠️ Local Offline</span>';
+    card.style.display='';
+  }else{
+    ind.innerHTML = '<span class="storage-badge cloud">☁️ Cloud</span>';
+    card.style.display='none';
+  }
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='vulpiathan-backup.json'; a.click();
+  URL.revokeObjectURL(url);
+  toast('Dados exportados! 📥');
+}
+
+function importData(input){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = async e=>{
+    try{
+      const imported = JSON.parse(e.target.result);
+      if(!imported.users||!imported.admins) throw new Error('formato inválido');
+      db = imported;
+      await save();
+      renderAll(); renderAdm(); updateStorageUI();
+      toast('Dados importados com sucesso! 📤');
+    }catch(err){ toast('Ficheiro inválido!','err'); }
+  };
+  r.readAsText(f);
+  input.value='';
+}
+
+/* ============================================================
+   AUTH
+============================================================ */
+
+async function doLogin(){
+  const u = g('l-user').value.trim();
+  const p = g('l-pass').value;
+  const m = g('lmsg');
+  if(!u||!p){ showMsg(m,'Preenche todos os campos!','err'); return; }
+  setBusy('l-btn',true);
+  
+  try{
+    const e = g('r-emoji').value;
+    const hp = await sha256(p);
+    // Verifica local primeiro (instantâneo)
+    let usr = db.users.find(x=>x.username.toLowerCase()===u.toLowerCase()&&x.password===hp);
+    
+    if(!usr){ 
+      // Se não encontrar, tenta um sync rápido antes de dar erro
+      await sync().catch(() => {}); 
+      usr = db.users.find(x=>x.username.toLowerCase()===u.toLowerCase()&&x.password===hp);
+    }
+
+    if(!usr){ 
+      showMsg(m,'Nome ou senha incorrectos!','err'); 
+      setBusy('l-btn',false); 
+      return; 
+    }
+
+    me = usr.username;
+    sessionStorage.setItem(SES_K, JSON.stringify({username:me}));
+    showMsg(m,'','');
+    loadApp();
+    
+    // Sync em background após login bem sucedido
+    sync().catch(() => {});
+  }catch(e){
+    showMsg(m,'Erro ao entrar.','err');
+    console.error(e);
+  }
+  setBusy('l-btn',false);
+}
+
+  
+
+async function doReg(){
+  const u = g('r-user').value.trim();
+  const p = g('r-pass').value;
+  const p2 = g('r-pass2').value;
+  const m = g('rmsg');
+  if(!u||!p||!p2){ showMsg(m,'Preenche todos os campos!','err'); return; }
+  if(p!==p2){ showMsg(m,'As senhas não coincidem!','err'); return; }
+  if(u.length<2||u.length>20){ showMsg(m,'Nome deve ter 2–20 caracteres!','err'); return; }
+  if(p.length<4){ showMsg(m,'Senha deve ter pelo menos 4 caracteres!','err'); return; }
+  setBusy('r-btn',true);
+  try{
+    try { await sync(); } catch(e) { console.log('Sync ignorado por restrições de browser'); }
+    if(db.users.find(x=>x.username.toLowerCase()===u.toLowerCase())){
+      showMsg(m,'Este nome já está em uso!','err'); setBusy('r-btn',false); return;
+    }
+    const e = g('r-emoji').value;
+    const hp = await sha256(p);
+    db.users.push({username:u,password:hp,emoji:e});
+    await save();
+    showMsg(m,'Registado! Podes entrar agora.','ok');
+    setTimeout(()=>{ showLogin(); g('l-user').value=u; },1600);
+  }catch(e){
+    showMsg(m,'Erro ao registar. Tenta novamente.','err');
+    console.error(e);
+  }
+  setBusy('r-btn',false);
+}
+
+function doLogout(){
+  me=null;
+  sessionStorage.removeItem(SES_K);
+  g('app').classList.remove('on');
+  g('auth-overlay').classList.add('on');
+  g('l-user').value=''; g('l-pass').value='';
+  showLogin();
+}
+
+function showLogin(){
+  authMode='login';
+  g('f-login').style.display='';
+  g('f-reg').style.display='none';
+}
+function showReg(){
+  authMode='reg';
+  g('f-login').style.display='none';
+  g('f-reg').style.display='';
+}
+
+/* ============================================================
+   APP
+============================================================ */
+function isAdm(u){ return db&&db.admins&&db.admins.includes(u); }
+
+function loadApp(){
+  g('auth-overlay').classList.remove('on');
+  g('app').classList.add('on');
+  const adm = isAdm(me);
+  g('d-user').textContent = me;
+  g('d-role').textContent = adm ? '⚔️ Capitão/Oficial' : '⚓ Tripulante';
+  // Painel ADM: só para admins
+  g('adm-tab').style.display = adm ? '' : 'none';
+  // Tripulação: só para admins
+  g('crew-tab').style.display = adm ? '' : 'none';
+
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+  g('wb-greeting').textContent = `${greet}, ${me}! Bem-vindo de volta aos Registos da Vulpiathan.`;
+  renderAll();
+  if(adm){ renderAdm(); updateStorageUI(); }
+    const uObj = db.users.find(x=>x.username===me);
+  if(uObj && uObj.emoji) {
+    g('s-emoji').value = uObj.emoji;
+    document.querySelectorAll('#s-emoji-picker .emoji-opt').forEach(o => {
+      o.classList.toggle('selected', o.textContent === uObj.emoji);
+    });
+  }
+  tab('home');
+}
+
+function renderAll(){
+  renderImgs();
+  renderVids();
+  renderNews();
+  renderCrew();
+  updateBadges();
+  updateStats();
+}
+
+/* ============================================================
+   TABS
+============================================================ */
+function tab(t){
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+  const navEl = document.querySelector(`[data-t="${t}"]`);
+  if(navEl) navEl.classList.add('on');
+  const pEl = g(`p-${t}`);
+  if(pEl) pEl.classList.add('on');
+}
+
+/* ============================================================
+   BADGES & STATS
+============================================================ */
+function updateBadges(){
+  const imgs = (db.images||[]).length;
+  const vids = (db.videos||[]).length;
+  const crew = (db.users||[]).length;
+  g('badge-img').textContent = imgs;
+  g('badge-vid').textContent = vids;
+  g('badge-crew').textContent = crew;
+}
+
+function updateStats(){
+  g('st-img').textContent = (db.images||[]).length;
+  g('st-vid').textContent = (db.videos||[]).length;
+}
+
+/* ============================================================
+   IMAGES
+============================================================ */
+function renderImgs(){
+  const grid = g('img-grid');
+  const imgs = db.images||[];
+  const adm  = isAdm(me);
+  lbImgs = imgs;
+  if(!imgs.length){
+    grid.innerHTML='<div class="empty"><div class="ei">🌊</div><p>Nenhuma imagem ainda... aguarda pelas aventuras da tripulação!</p></div>';
+    return;
+  }
+  grid.innerHTML = imgs.map((img,i)=>`
+    <div class="img-card">
+      <img src="${esc(img.url)}" alt="${esc(img.title)}" loading="lazy" onclick="openLB(${i})">
+      <div class="img-info">
+        <div class="img-ttl">${esc(img.title)}</div>
+        <div class="img-dt">${img.date||''}</div>
+      </div>
+      ${adm?`<div class="card-acts"><button class="btn btn-red btn-sm" onclick="delImg(${i})">🗑️ Remover</button></div>`:''}
+    </div>`).join('');
+}
+
+async function addImg(){
+  const ttl = g('a-ititle').value.trim()||'Aventura';
+  const url  = g('a-iurl').value.trim();
+  const src  = iData||url;
+  if(!src){ toast('Adiciona uma URL ou faz upload de uma imagem!','err'); return; }
+  try{
+    try { await sync(); } catch(e) { console.log('Sync ignorado por restrições de browser'); }
+    db.images.push({id:Date.now().toString(),title:ttl,url:src,date:now()});
+    await save();
+    g('a-ititle').value=''; g('a-iurl').value='';
+    resetZone('iz','ip','img','Clica ou arrasta uma imagem aqui');
+    renderAll(); toast(useLocal ? 'Imagem guardada NESTE dispositivo (Offline) 🖼️' : 'Imagem adicionada e sincronizada! 🖼️');
+  }catch(e){ toast('Erro ao adicionar imagem.','err'); console.error(e); }
+}
+
+async function delImg(i){
+  if(!confirm('Remover esta imagem?')) return;
+  try{ try { await sync(); } catch(e) { console.log('Sync ignorado por restrições de browser'); } db.images.splice(i,1); await save(); renderAll(); toast('Imagem removida.'); }
+  catch(e){ toast('Erro ao remover.','err'); }
+}
+
+/* ============================================================
+   VIDEOS
+============================================================ */
+function vidEmbed(url){
+  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]+)/);
+  if(yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen></iframe>`;
+  if(/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url)||url.startsWith('data:video'))
+    return `<video controls src="${esc(url)}"></video>`;
+  return `<iframe src="${esc(url)}" allowfullscreen></iframe>`;
+}
+
+function renderVids(){
+  const grid = g('vid-grid');
+  const vids = db.videos||[];
+  const adm  = isAdm(me);
+  if(!vids.length){
+    grid.innerHTML='<div class="empty"><div class="ei">🎬</div><p>Nenhum vídeo ainda... em breve as aventuras ganham vida!</p></div>';
+    return;
+  }
+  grid.innerHTML = vids.map((v,i)=>`
+    <div class="vid-card">
+      <div class="vid-wrap">${vidEmbed(v.url)}</div>
+      <div class="vid-info">
+        <div class="vid-ttl">${esc(v.title)}</div>
+        <div class="vid-dt">${v.date||''}</div>
+      </div>
+      ${adm?`<div class="card-acts"><button class="btn btn-red btn-sm" onclick="delVid(${i})">🗑️ Remover</button></div>`:''}
+    </div>`).join('');
+}
+
+
+async function addVid(){
+  const ttl = g('a-vtitle').value.trim()||'Clipe';
+  const url  = g('a-vurl').value.trim();
+  const src  = vData||url;
+  if(!src){ toast('Adiciona uma URL ou faz upload de um vídeo!','err'); return; }
+  try{
+    try { await sync(); } catch(e) { console.log('Sync local prioritário'); }
+    if(!db.videos) db.videos = [];
+    db.videos.push({id:Date.now().toString(),title:ttl,url:src,date:now()});
+    await save();
+    g('a-vtitle').value=''; g('a-vurl').value='';
+    resetZone('vz','vp','vid','Clica ou arrasta um vídeo aqui');
+    renderAll(); toast(useLocal ? 'Vídeo guardado NESTE dispositivo (Offline) 🎬' : 'Vídeo adicionado e sincronizada! 🎬');
+  }catch(e){ toast('Erro ao adicionar vídeo.','err'); console.error(e); }
+}
+
+async function delVid(i){
+  if(!confirm('Remover este vídeo?')) return;
+  try{ try { await sync(); } catch(e) { console.log('Sync ignorado por restrições de browser'); } db.videos.splice(i,1); await save(); renderAll(); toast('Vídeo removido.'); }
+  catch(e){ toast('Erro ao remover.','err'); }
+}
+
+/* ============================================================
+   NEWS
+============================================================ */
+function renderNews(){
+  const text = db.news||'';
+  const date = db.newsDate||'';
+  g('news-out').innerHTML = esc(text).replace(/\n/g,'<br>') +
+    (date ? `<span class="news-date">Última actualização: ${date}</span>` : '');
+  g('home-news-out').innerHTML = esc(text).replace(/\n/g,'<br>') +
+    (date ? `<span class="news-date">Última actualização: ${date}</span>` : '');
+}
+
+async function saveNews(){
+  const t = g('news-ed').value;
+  try{
+    try { await sync(); } catch(e) { console.log('Sync ignorado por restrições de browser'); }
+    db.news = t;
+    db.newsDate = now();
+    await save();
+    renderNews(); toast('Novidades guardadas! 📜');
+  }catch(e){ toast('Erro ao guardar.','err'); console.error(e); }
+}
+
+/* ============================================================
+   CREW
+============================================================ */
+function crewAvatar(name){
+  const avatars = ['⚓','🗡️','🛡️','🏹','⚔️','🔱','🌊','🐺','🦅','🌙','⭐'];
+  let hash = 0;
+  for(let c of name) hash = (hash * 31 + c.charCodeAt(0)) & 0xFFFFFF;
+  const u = (db.users||[]).find(x=>x.username===name); if(u && u.emoji) return u.emoji; return avatars[Math.abs(hash) % avatars.length];
+}
+
+function renderCrew(){
+  const grid = g('crew-grid');
+  const users = db.users||[];
+  const admins = db.admins||[];
+  if(!users.length){
+    grid.innerHTML='<div class="empty"><div class="ei">⚓</div><p>Nenhum tripulante registado ainda.</p></div>';
+    return;
+  }
+  const sorted = [...users].sort((a,b)=>{
+    if(a.username==='Foxy') return -1;
+    if(b.username==='Foxy') return 1;
+    const aAdm = admins.includes(a.username);
+    const bAdm = admins.includes(b.username);
+    if(aAdm && !bAdm) return -1;
+    if(!aAdm && bAdm) return 1;
+    return a.username.localeCompare(b.username);
+  });
+  grid.innerHTML = sorted.map(u=>{
+    const isCap = u.username==='Foxy';
+    const isAdmUser = admins.includes(u.username);
+    const roleLabel = isCap ? '⚔️ Capitão' : isAdmUser ? '⚔️ Oficial' : '⚓ Tripulante';
+    const cls = isCap ? 'crew-card is-cap' : isAdmUser ? 'crew-card is-adm' : 'crew-card';
+    return `<div class="${cls}">
+      <span class="crew-avatar">${crewAvatar(u.username)}</span>
+      <div class="crew-name">${esc(u.username)}</div>
+      <div class="crew-role">${roleLabel}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   ADMIN PANEL
+============================================================ */
+function renderAdm(){
+  g('news-ed').value = db.news||'';
+  const list = g('adm-list');
+  list.innerHTML = (db.admins||[]).map(a=>`
+    <li>
+      <span class="an">⚓ ${esc(a)}</span>
+      <div style="display:flex;align-items:center;gap:.7rem">
+        ${a==='Foxy'?'<span class="cap-badge">⚔️ Capitão</span>':''}
+        ${a!=='Foxy'&&a!==me?`<button class="btn btn-red btn-sm" onclick="rmAdm('${esc(a)}')">Remover</button>`:''}
+      </div>
+    </li>`).join('');
+}
+
+async function addAdm(){
+  const n = g('na-name').value.trim();
+  if(!n){ toast('Escreve o nome do tripulante!','err'); return; }
+  try{
+    try { await sync(); } catch(e) { console.log('Sync ignorado por restrições de browser'); }
+    const usr = db.users.find(x=>x.username.toLowerCase()===n.toLowerCase());
+    if(!usr){ toast('Esse tripulante não está registado!','err'); return; }
+    if(db.admins.includes(usr.username)){ toast('Já é Oficial!','err'); return; }
+    db.admins.push(usr.username);
+    await save();
+    g('na-name').value='';
+    renderAdm(); renderCrew(); toast(`${usr.username} promovido a Oficial! ⚔️`);
+  }catch(e){ toast('Erro.','err'); console.error(e); }
+}
+
+async function rmAdm(n){
+  if(n==='Foxy'){ toast('Não podes remover o Capitão!','err'); return; }
+  if(!confirm(`Remover ${n} dos Oficiais?`)) return;
+  try{
+    try { await sync(); } catch(e) { console.log('Sync ignorado por restrições de browser'); }
+    db.admins = db.admins.filter(a=>a!==n);
+    await save(); renderAdm(); renderCrew(); toast(`${n} removido dos Oficiais.`);
+  }catch(e){ toast('Erro.','err'); }
+}
+
+/* ============================================================
+   FILE UPLOAD / DRAG & DROP
+============================================================ */
+function pickFile(input, type){
+  const f = input.files[0]; if(!f) return;
+  if(type==='vid'&&f.size>8*1024*1024)
+    toast('⚠️ Ficheiro grande (>8MB). Recomendamos usar URL do YouTube.','err');
+  const zid = type==='img'?'iz':'vz';
+  const pid = type==='img'?'ip':'vp';
+  const r = new FileReader();
+  r.onload = e => {
+    if(type==='img') iData=e.target.result;
+    else vData=e.target.result;
+    const z=g(zid); z.classList.add('got'); g(pid).textContent='✓ '+f.name;
+  };
+  r.readAsDataURL(f);
+}
+function resetZone(zid,pid,type,label){
+  if(type==='img') iData=null; else vData=null;
+  const z=g(zid); z.classList.remove('got');
+  g(pid).textContent=label;
+  g(type==='img'?'i-file':'v-file').value='';
+}
+function dzOver(e,zid){ e.preventDefault(); g(zid).classList.add('drag'); }
+function dzLeave(zid){ g(zid).classList.remove('drag'); }
+function dzDrop(e,type){
+  e.preventDefault();
+  const f=e.dataTransfer.files[0]; if(!f)return;
+  const id=type==='img'?'i-file':'v-file';
+  const inp=g(id);
+  const dt=new DataTransfer(); dt.items.add(f); inp.files=dt.files;
+  pickFile(inp,type);
+}
+
+/* ============================================================
+   LIGHTBOX
+============================================================ */
+function openLB(idx){
+  lbImgs = db.images||[];
+  if(!lbImgs.length) return;
+  lbIdx = idx;
+  lbShow();
+  g('lb').classList.add('on');
+}
+
+function lbShow(){
+  const img = lbImgs[lbIdx];
+  if(!img) return;
+  g('lb-img').src = img.url;
+  g('lb-cap').textContent = img.title||'';
+  g('lb-counter').textContent = `${lbIdx+1} / ${lbImgs.length}`;
+}
+
+function lbNext(){ lbIdx = (lbIdx+1) % lbImgs.length; lbShow(); }
+function lbPrev(){ lbIdx = (lbIdx-1+lbImgs.length) % lbImgs.length; lbShow(); }
+
+function closeLB(){
+  g('lb').classList.remove('on');
+  g('lb-img').src='';
+}
+
+document.addEventListener('keydown',e=>{
+  if(!g('lb').classList.contains('on')) return;
+  if(e.key==='Escape') closeLB();
+  if(e.key==='ArrowRight') lbNext();
+  if(e.key==='ArrowLeft') lbPrev();
+});
+
+g('lb').addEventListener('click', function(e){
+  if(e.target === this) closeLB();
+});
+
+/* ============================================================
+   UTILS
+============================================================ */
+function g(id){ return document.getElementById(id); }
+function esc(s){ if(!s)return''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function now(){ return new Date().toLocaleDateString('pt-PT'); }
+function showMsg(el,txt,type){ el.className='msg '+(type||''); el.textContent=txt; }
+function setBusy(id,on){
+  const b=g(id); if(!b)return;
+  b.disabled=on;
+  if(on){b._t=b.innerHTML;b.innerHTML='<span class="spinner"></span>';}
+  else b.innerHTML=b._t||b.innerHTML;
+}
+function toast(msg,type='ok'){
+  const el=document.createElement('div');
+  el.className='ti '+type; el.textContent=msg;
+  g('toast').appendChild(el);
+  setTimeout(()=>el.remove(),3300);
+}
+
+/* ============================================================
+   KEYBOARD
+============================================================ */
+document.addEventListener('keypress',e=>{
+  if(e.key!=='Enter') return;
+  if(!g('auth-overlay').classList.contains('on')) return;
+  if(authMode==='login') doLogin();
+  else doReg();
+});
+
+
+function setRegEmoji(el, val) {
+  g('r-emoji').value = val;
+  document.querySelectorAll('#r-emoji-picker .emoji-opt').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function setSettingsEmoji(el, val) {
+  g('s-emoji').value = val;
+  document.querySelectorAll('#s-emoji-picker .emoji-opt').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+}
+async function updateProfile() {
+  const newEmoji = g('s-emoji').value;
+  try {
+    await sync();
+    const uIdx = db.users.findIndex(x=>x.username===me);
+    if(uIdx !== -1) {
+      db.users[uIdx].emoji = newEmoji;
+      await save();
+      renderAll();
+      toast('Perfil atualizado com sucesso! ✨');
+    }
+  } catch(e) { toast('Erro ao atualizar perfil.', 'err'); }
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+async function init(){
+  await initDB().catch(e=>{ console.error(e); useLocal=true; });
+  // Se db ainda for null depois de tudo, cria default
+  if(!db){
+    useLocal=true;
+    const hp = await sha256(INIT_PASS);
+    db = defaultDB();
+    db.users=[{username:'Foxy',password:hp}];
+    localSave(db);
+  }
+  const ld = g('loading');
+  ld.classList.add('fade');
+  setTimeout(()=>ld.style.display='none', 450);
+  const s = sessionStorage.getItem(SES_K);
+  if(s){
+    try{
+      const {username} = JSON.parse(s);
+      if(username && db && db.users.find(x=>x.username===username)){
+        me=username; loadApp(); return;
+      }
+    }catch(e){}
+  }
+  g('auth-overlay').classList.add('on');
+}
+
+init();
+</script>
+</body>
+</html>
